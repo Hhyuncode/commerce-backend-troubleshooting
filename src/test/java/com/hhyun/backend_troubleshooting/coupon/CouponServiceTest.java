@@ -1,5 +1,6 @@
 package com.hhyun.backend_troubleshooting.coupon;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,7 @@ class CouponServiceTest {
     }
 
     @Test
-    void 동시에_1000명이_요청하면_100장을_넘게_발급된다() throws InterruptedException {
+    void 동시에_1000명이_요청해도_100장만_발급된다() throws InterruptedException {
         int requestCount = 1000;
         ExecutorService executor = Executors.newFixedThreadPool(32);   // 작업자 32명
         CountDownLatch latch = new CountDownLatch(requestCount);       // 1000부터 카운트다운
@@ -59,5 +60,7 @@ class CouponServiceTest {
         Coupon coupon = couponRepository.findById(couponId).orElseThrow();
         System.out.println("발급 성공 횟수: " + successCount.get());
         System.out.println("DB 남은 수량: " + coupon.getRemainingQuantity());
+        assertThat(successCount.get()).isEqualTo(100);
+        assertThat(coupon.getRemainingQuantity()).isEqualTo(0);
     }
 }
